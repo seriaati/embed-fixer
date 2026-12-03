@@ -484,6 +484,15 @@ DOMAINS: Final[list[Domain]] = [
                 fixes=[AppendURLFix(domain="fixembed.app/embed")],
                 repo_url="https://fixembed.app",
             ),
+            FixMethod(
+                id=42,
+                name="fzthreads",
+                fixes=[
+                    ReplaceFix(old_domain="threads.net", new_domain="fzthreads.com"),
+                    ReplaceFix(old_domain="threads.com", new_domain="fzthreads.com"),
+                ],
+                repo_url="https://github.com/AvianJay/fzthreads",
+            ),
         ],
     ),
     Domain(
