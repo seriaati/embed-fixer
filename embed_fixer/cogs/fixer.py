@@ -47,6 +47,8 @@ ERROR_MSG_DELETE_AFTER: Final[int] = 10
 DEFAULT_FILESIZE_LIMIT: Final[int] = 10 * 1024 * 1024  # 10 MB
 ROTATE_FIX_EMOJI: Final[str] = "🔄"
 FIXED_MESSAGE_RETENTION_DAYS: Final[int] = 90
+# FxEmbed and BetterTwitFix, both translate posts when /{lang} is appended to the URL
+TRANSLATABLE_FIX_METHOD_IDS: Final[frozenset[int]] = frozenset({1, 2})
 
 type SendType = Literal["webhook", "reply", "resend", "interaction"]
 
@@ -382,10 +384,16 @@ class FixerCog(commands.Cog):
         return domain, website
 
     @staticmethod
-    def _apply_fxembed_translation(url: str, *, translang: str) -> str:
-        # FxEmbed (fxtwitter) can translate posts by appending /{lang}
-        # See https://github.com/FxEmbed/FxEmbed#translate-posts-xtwitter for more info
+    def _apply_translation(url: str, *, translang: str) -> str:
+        # See https://github.com/FxEmbed/FxEmbed#translate-posts-xtwitter and
+        # https://github.com/dylanpdx/BetterTwitFix/blob/main/translation.py (it ignores
+        # languages it doesn't support, so the embed still works untranslated)
         return append_path_to_url(url, f"/{translang}")
+
+    @staticmethod
+    def _remove_translation(url: str, *, translang: str) -> str:
+        parsed = urlparse(url)
+        return urlunparse(parsed._replace(path=parsed.path.removesuffix(f"/{translang}")))
 
     async def _find_fixes(  # ruff: ignore[complex-structure, too-many-branches, too-many-locals, too-many-statements]
         self,
@@ -501,11 +509,11 @@ class FixerCog(commands.Cog):
                     logger.debug(f"Replaced domain {fix.old_domain} with {fix.new_domain}")
 
                     if (
-                        fix_method.id == 1
+                        fix_method.id in TRANSLATABLE_FIX_METHOD_IDS
                         and settings is not None
                         and settings.translate_target_lang
-                    ):  # FxEmbed
-                        new_url = self._apply_fxembed_translation(
+                    ):
+                        new_url = self._apply_translation(
                             new_url, translang=settings.translate_target_lang
                         )
 
@@ -1332,14 +1340,18 @@ class FixerCog(commands.Cog):
             if domain.id != first_domain.id:
                 continue
 
+            if settings.translate_target_lang:
+                # The reversed URL still carries the previous fix's /{lang} suffix
+                original_url = self._remove_translation(
+                    original_url, translang=settings.translate_target_lang
+                )
+
             new_url = _apply_fix_to_url(original_url, next_fix, domain.id)
             if new_url is None:
                 continue
 
-            if next_fix.id == 1 and settings.translate_target_lang:
-                new_url = self._apply_fxembed_translation(
-                    new_url, translang=settings.translate_target_lang
-                )
+            if next_fix.id in TRANSLATABLE_FIX_METHOD_IDS and settings.translate_target_lang:
+                new_url = self._apply_translation(new_url, translang=settings.translate_target_lang)
 
             new_content = new_content.replace(url, new_url)
 

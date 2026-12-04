@@ -164,7 +164,7 @@ Below are settings you can change with the `/settings` command:
 
 ![Post content translation](readme-images/translate.png)
 
-Currently only supports Twitter/X, and only when fix provider is [FxEmbed](https://github.com/FxEmbed/FxEmbed).
+Currently only supports Twitter/X, and only when fix provider is [FxEmbed](https://github.com/FxEmbed/FxEmbed) or [BetterTwitFix](https://github.com/dylanpdx/BetterTwitFix).
 
 Use `/translang` to set the target language, choose "Disable" to disable.
 
