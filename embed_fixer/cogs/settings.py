@@ -47,6 +47,14 @@ FIX_TO_DOMAIN_ID: Final[dict[str, DomainId]] = {
     "threads.net": DomainId.THREADS,
 }
 ISO639_LANGS = {lang.pt1: lang.name for lang in iso639.iter_langs() if lang.pt1}
+# Script/region variants that both FxEmbed and BetterTwitFix accept as a /{lang} suffix
+TRANSLANG_VARIANTS = {
+    "zh-hans": "Chinese (Simplified)",
+    "zh-hant": "Chinese (Traditional)",
+    "pt-br": "Portuguese (Brazil)",
+    "pt-pt": "Portuguese (Portugal)",
+}
+TRANSLANGS = ISO639_LANGS | TRANSLANG_VARIANTS
 
 
 class SettingsCog(commands.Cog):
@@ -143,7 +151,7 @@ class SettingsCog(commands.Cog):
             )
             return
 
-        if translang not in ISO639_LANGS:
+        if translang not in TRANSLANGS:
             await i.response.send_message(
                 translator.translate("invalid_translang", lang=lang), ephemeral=True
             )
@@ -157,7 +165,7 @@ class SettingsCog(commands.Cog):
 
         await i.followup.send(
             translator.translate(
-                "translang_set", lang=lang, lang_name=ISO639_LANGS.get(translang, translang)
+                "translang_set", lang=lang, lang_name=TRANSLANGS.get(translang, translang)
             ),
             ephemeral=True,
         )
@@ -168,7 +176,7 @@ class SettingsCog(commands.Cog):
     ) -> list[app_commands.Choice[str]]:
         choices = [
             app_commands.Choice(name=locale_str("translang_disable"), value="disable"),
-            *[app_commands.Choice(name=name, value=code) for code, name in ISO639_LANGS.items()],
+            *[app_commands.Choice(name=name, value=code) for code, name in TRANSLANGS.items()],
         ]
         return [
             c
