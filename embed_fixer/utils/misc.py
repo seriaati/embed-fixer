@@ -45,14 +45,18 @@ def get_filesize(fp: io.BufferedIOBase) -> int:
 # Query params that identify content (rather than track shares) and must survive cleaning
 KEEP_QUERY_PARAMS: Final[dict[str, set[str]]] = {
     "youtube.com": {"v"},
-    "hoyolab.com": {"lang"},
-    "hoyo.link": {"q"},
     "xiaohongshu.com": {"xsec_token"},
     "rednote.com": {"xsec_token"},
 }
 
+# HoYoLAB event links carry params for shared event items and referrals back to the sharer
+KEEP_ALL_QUERY_PARAMS_DOMAINS: Final[tuple[str, ...]] = ("hoyolab.com", "hoyo.link")
+
 
 def remove_query_params(url: str) -> str:
+    if any(domain_in_url(url, domain) for domain in KEEP_ALL_QUERY_PARAMS_DOMAINS):
+        return url
+
     parsed_url = urlparse(url)
 
     query = ""
