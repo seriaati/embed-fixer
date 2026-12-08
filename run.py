@@ -23,12 +23,19 @@ from embed_fixer.utils.logging import InterceptHandler
 from embed_fixer.utils.misc import get_project_version, wrap_task_factory
 
 if TYPE_CHECKING:
+    from aiohttp import ClientResponse
     from sentry_sdk.types import Event, Hint
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"
 }
 EXPIRE_AFTER = 600  # seconds
+
+
+def is_text_response(response: ClientResponse) -> bool:
+    # Media downloads share this session; caching a video pickles the whole file into the cache.
+    content_type = response.content_type
+    return content_type.startswith("text/") or "json" in content_type
 
 
 def setup_logger() -> None:
@@ -93,10 +100,15 @@ async def main() -> None:
     wrap_task_factory()
 
     if settings.redis_url is None:
-        session = CachedSession(cache=SQLiteBackend(expire_after=EXPIRE_AFTER), headers=HEADERS)
+        session = CachedSession(
+            cache=SQLiteBackend(expire_after=EXPIRE_AFTER, filter_fn=is_text_response),
+            headers=HEADERS,
+        )
     else:
         session = CachedSession(
-            cache=RedisBackend(expire_after=EXPIRE_AFTER, address=settings.redis_url),
+            cache=RedisBackend(
+                expire_after=EXPIRE_AFTER, address=settings.redis_url, filter_fn=is_text_response
+            ),
             headers=HEADERS,
         )
 
