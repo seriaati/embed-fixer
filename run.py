@@ -34,9 +34,17 @@ EXPIRE_AFTER = 600  # seconds
 def setup_logger() -> None:
     logger.disable("aiohttp.web_log")
     logger.remove()
-    logger.add(sys.stderr, level="INFO" if settings.env == "prod" else "DEBUG")
+    # diagnose=True reprs every local in the traceback (e.g. a cached response holding the whole
+    # media body) on the event loop, blocking the gateway heartbeat for 20+ seconds.
+    logger.add(sys.stderr, level="INFO" if settings.env == "prod" else "DEBUG", diagnose=False)
     logging.basicConfig(handlers=[InterceptHandler()], level=logging.INFO, force=True)
-    logger.add("logs/embed_fixer.log", level="DEBUG", rotation="1 week", retention="2 weeks")
+    logger.add(
+        "logs/embed_fixer.log",
+        level="DEBUG",
+        rotation="1 week",
+        retention="2 weeks",
+        diagnose=False,
+    )
 
 
 def _is_discord_503(hint: Hint, event: Event) -> bool:
