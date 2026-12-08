@@ -14,12 +14,16 @@
 
 Official website: <https://ef.seria.moe>
 
+[![Deploy on Blip Host](https://bliphost.com/img/badges/deploy.svg)](https://bliphost.com/r/egwyd78s)
+
 ## Add Bot
 
 [**Bot invitation link**](https://discord.com/oauth2/authorize?client_id=770144963735453696)
 
 Available as both a user and server app.  
 When installed as a user app, you can right click a message to fix its embed or extract its media.
+
+[Self-hosting instructions](https://github.com/seriaati/embed-fixer#self-hosting)
 
 ## Support
 
@@ -169,6 +173,10 @@ Currently only supports Twitter/X, and only when fix provider is [FxEmbed](https
 Use `/translang` to set the target language, choose "Disable" to disable.
 
 # Self Hosting
+
+Don't have a machine?
+
+[![Deploy on Blip Host](https://bliphost.com/img/badges/deploy.svg)](https://bliphost.com/r/egwyd78s)
 
 1. Create a [Discord application](https://discord.com/developers/applications)
 1. On the **Bot** page, generate a token and save it for later
