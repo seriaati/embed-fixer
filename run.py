@@ -4,11 +4,11 @@ import asyncio
 import contextlib
 import logging
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import discord
 import sentry_sdk
-from aiohttp_client_cache.backends.redis import RedisBackend
+from aiohttp_client_cache.backends.redis import RedisBackend, RedisCache
 from aiohttp_client_cache.backends.sqlite import SQLiteBackend
 from aiohttp_client_cache.session import CachedSession
 from discord.ext.commands import CommandNotFound
@@ -24,6 +24,7 @@ from embed_fixer.utils.misc import get_project_version, wrap_task_factory
 
 if TYPE_CHECKING:
     from aiohttp import ClientResponse
+    from aiohttp_client_cache.backends import ResponseOrKey
     from sentry_sdk.types import Event, Hint
 
 HEADERS = {
@@ -36,6 +37,23 @@ def is_text_response(response: ClientResponse) -> bool:
     # Media downloads share this session; caching a video pickles the whole file into the cache.
     content_type = response.content_type
     return content_type.startswith("text/") or "json" in content_type
+
+
+class ExpiringRedisCache(RedisCache):
+    # aiohttp-client-cache stores every response as a field of one hash and drops an expired one
+    # only when the same URL is read again, so links posted once stayed forever (12 GB in prod).
+    # Per-field TTLs let Redis drop them itself; HEXPIRE needs Redis 7.4+.
+    async def write(self, key: str, item: ResponseOrKey) -> None:
+        await super().write(key, item)
+        connection = await self.get_connection()
+        await connection.hexpire(self.hash_key, EXPIRE_AFTER, key)
+
+
+class ExpiringRedisBackend(RedisBackend):
+    def __init__(self, cache_name: str, address: str, **kwargs: Any) -> None:
+        super().__init__(cache_name, address, **kwargs)
+        self.responses = ExpiringRedisCache(cache_name, "responses", address=address, **kwargs)
+        self.redirects = ExpiringRedisCache(cache_name, "redirects", address=address, **kwargs)
 
 
 def setup_logger() -> None:
@@ -106,8 +124,11 @@ async def main() -> None:
         )
     else:
         session = CachedSession(
-            cache=RedisBackend(
-                expire_after=EXPIRE_AFTER, address=settings.redis_url, filter_fn=is_text_response
+            cache=ExpiringRedisBackend(
+                cache_name="embed-fixer",
+                address=settings.redis_url,
+                expire_after=EXPIRE_AFTER,
+                filter_fn=is_text_response,
             ),
             headers=HEADERS,
         )
