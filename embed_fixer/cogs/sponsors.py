@@ -21,7 +21,7 @@ class SponsorsCog(commands.Cog):
     async def cog_unload(self) -> None:
         self._refresh_sponsors.cancel()
 
-    @tasks.loop(hours=1)
+    @tasks.loop(minutes=10)
     async def _refresh_sponsors(self) -> None:
         await sponsors.refresh(self.bot.session)
         await sponsors.revalidate_guilds(self.bot)
