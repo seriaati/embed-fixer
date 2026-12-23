@@ -343,8 +343,16 @@ DOMAINS: Final[list[Domain]] = [
     Domain(
         id=DomainId.KEMONO,
         name="Kemono",
-        websites=[Website(r"https://(www.)?kemono.su/[a-zA-Z0-9_]+/user/[\w]+/post/[\w]+/?")],
-        fix_methods=[],
+        websites=[Website(r"https://(www.)?kemono.cr/[a-zA-Z0-9_]+/user/[\w.-]+/post/[\w-]+/?")],
+        fix_methods=[
+            FixMethod(
+                id=43,
+                name="fxkemono",
+                fixes=[ReplaceFix(old_domain="kemono.cr", new_domain="fxkemono.seria.moe")],
+                repo_url="https://github.com/seriaati/fxkemono",
+                default=True,
+            )
+        ],
     ),
     Domain(
         id=DomainId.FACEBOOK,

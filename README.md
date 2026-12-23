@@ -62,7 +62,7 @@ Fixings are currently available for:
 - **Twitch Clips**: [fxtwitch](https://github.com/seriaati/fxtwitch)
 - **Iwara**: [fxiwara](https://github.com/seriaati/fxiwara)
 - **Bluesky**: [VixBluesky](https://github.com/Lexedia/VixBluesky)/[FxEmbed](https://github.com/FxEmbed/FxEmbed)
-- **Kemono**: Media extraction only, no embed fixing
+- **Kemono**: [fxkemono](https://github.com/seriaati/fxkemono)
 - **Facebook**: [EmbedEZ](https://embedez.com)/[fxfacebook](https://github.com/seriaati/fxfacebook)/[facebed](https://github.com/4pii4/facebed)
 - **Bilibili**: [fxbilibili](https://github.com/seriaati/fxbilibili)/[EmbedEZ](https://embedez.com)/[BiliFix](https://vxbilibili.com)
 - **Bilibili Opus**: [BiliFix](https://vxbilibili.com)
