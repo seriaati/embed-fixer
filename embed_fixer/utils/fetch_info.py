@@ -18,6 +18,9 @@ load_dotenv()
 
 PIXIV_R18_TAG: Final[str] = "R-18"
 TWITTER_MEDIA_TYPES = {"photo", "video", "gif"}
+KEMONO_IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".jpe", ".png", ".webp")
+# GIF thumbnails are static, so GIFs need the original file as well
+KEMONO_ORIGINAL_EXTENSIONS = (".mp4", ".webm", ".mov", ".gif")
 
 
 class PostInfoFetcher:
@@ -175,23 +178,24 @@ class PostInfoFetcher:
 
     async def kemono(self, url: str) -> list[str]:
         urls: list[str] = []
-        api_url = replace_domain(url, "kemono.su", "kemono.su/api/v1")
+        api_url = replace_domain(url, "kemono.cr", "kemono.cr/api/v1")
 
-        async with self.session.get(api_url) as resp:
-            data = await resp.json()
+        # Kemono answers 403 to scrapers that ask for JSON and tells them to send this instead
+        async with self.session.get(api_url, headers={"Accept": "text/css"}) as resp:
+            if resp.status != 200:
+                logger.warning(f"Kemono returned {resp.status} for {url}")
+                return urls
+            # The JSON is labelled text/css as well
+            data = await resp.json(content_type=None)
 
-        try:
-            attachments: list[dict[str, str]] = data["post"]["attachments"]
-        except KeyError:
-            return []
-
-        for attachment in attachments:
-            if attachment["name"].endswith(".mp4"):
-                urls.append(f"https://n1.kemono.su/data{attachment['path']}")
-            elif attachment["name"].endswith((".jpg", ".jpeg", ".png")):
-                urls.append(f"https://img.kemono.su/thumbnail/data{attachment['path']}")
-            elif attachment["name"].endswith(".gif"):
-                urls.append(f"https://n3.kemono.su/data{attachment['path']}?f={attachment['name']}")
+        post = data["post"]
+        # The main file is usually repeated in the attachments
+        paths = dict.fromkeys(file["path"] for file in (post["file"], *post["attachments"]) if file)
+        for path in paths:
+            if path.lower().endswith(KEMONO_IMAGE_EXTENSIONS):
+                urls.append(f"https://img.kemono.cr/thumbnail/data{path}")
+            elif path.lower().endswith(KEMONO_ORIGINAL_EXTENSIONS):
+                urls.append(f"https://kemono.cr/data{path}")
 
         return urls
 
