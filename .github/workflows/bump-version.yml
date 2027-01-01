@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Leave empty for today's date. For another release on the same day, add a suffix, e.g. 2027.1.8.1"
+        description: "Leave empty for today's date (UTC). For another release on the same day, add a suffix, e.g. 2027.1.8.1"
         required: false
         type: string
 
@@ -26,7 +26,7 @@ jobs:
         env:
           INPUT_VERSION: ${{ inputs.version }}
         run: |
-          VERSION="${INPUT_VERSION:-$(TZ=Asia/Taipei date +%Y.%-m.%-d)}"
+          VERSION="${INPUT_VERSION:-$(date -u +%Y.%-m.%-d)}"
           if git rev-parse --quiet --verify "refs/tags/v$VERSION" > /dev/null; then
             echo "::error::v$VERSION is already released, enter a version with a suffix, e.g. $VERSION.1"
             exit 1
