@@ -374,7 +374,7 @@ wheels = [
 
 [[package]]
 name = "embed-fixer"
-version = "1.9.9"
+version = "2027.1.2"
 source = { virtual = "." }
 dependencies = [
     { name = "aiofiles" },
