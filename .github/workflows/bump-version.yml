@@ -7,14 +7,10 @@ permissions:
 on:
   workflow_dispatch:
     inputs:
-      level:
-        description: "Version bump level"
-        required: true
-        type: choice
-        options:
-          - patch
-          - minor
-          - major
+      version:
+        description: "Leave empty for today's date. For another release on the same day, add a suffix, e.g. 2027.1.8.1"
+        required: false
+        type: string
 
 jobs:
   create-release:
@@ -25,11 +21,23 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Determine version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          VERSION="${INPUT_VERSION:-$(TZ=Asia/Taipei date +%Y.%-m.%-d)}"
+          if git rev-parse --quiet --verify "refs/tags/v$VERSION" > /dev/null; then
+            echo "::error::v$VERSION is already released, enter a version with a suffix, e.g. $VERSION.1"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Update version number
         uses: seriaati/update-ver-num@main
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          bump_type: ${{ github.event.inputs.level }}
+          version: ${{ steps.version.outputs.version }}
 
       - name: Create release
         uses: seriaati/create-release@main

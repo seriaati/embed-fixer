@@ -48,9 +48,7 @@ jobs:
           tags: |
             type=ref,event=branch,suffix=${{ matrix.variant.suffix }}
             type=ref,event=pr,suffix=${{ matrix.variant.suffix }}
-            type=semver,pattern={{version}},suffix=${{ matrix.variant.suffix }}
-            type=semver,pattern={{major}}.{{minor}},suffix=${{ matrix.variant.suffix }}
-            type=semver,pattern={{major}},suffix=${{ matrix.variant.suffix }}
+            type=pep440,pattern={{version}},suffix=${{ matrix.variant.suffix }}
             type=sha,prefix={{branch}}-,suffix=${{ matrix.variant.suffix }},enable=${{ github.ref_type == 'branch' }}
             type=raw,value=latest${{ matrix.variant.suffix }},enable=${{ github.ref_name == 'main' }}
 
